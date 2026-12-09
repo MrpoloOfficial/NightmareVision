@@ -69,6 +69,27 @@ class MusicBeatSubstate extends FlxSubState
 		return scripted;
 	}
 	
+	public function initFunkinScriptForSubState(filePath:String, ?name:String):Null<FunkinScript>
+	{
+		if (scriptGroup.exists(name ?? filePath)) return null;
+		
+		var script:FunkinScript = FunkinScript.fromFile(filePath, name, false);
+		scriptGroup.addScript(script);
+		script.execute();
+		
+		if (script.parsingFailed())
+		{
+			scriptGroup.removeScript(script);
+			script = FlxDestroyUtil.destroy(script);
+			return null;
+		}
+		
+		Logger.log('script: ' + filePath + ' intialized');
+		if (script.exists('onLoad')) script.call('onLoad');
+		
+		return script;
+	}
+	
 	public function refreshZ(?group:FlxTypedGroup<FlxBasic>)
 	{
 		group ??= FlxG.state;

@@ -84,6 +84,27 @@ class MusicBeatState extends FlxUIState
 		return scripted;
 	}
 	
+	public function initFunkinScriptForState(filePath:String, ?name:String):Null<FunkinScript>
+	{
+		if (scriptGroup.exists(name ?? filePath)) return null;
+		
+		var script:FunkinScript = FunkinScript.fromFile(filePath, name, false);
+		scriptGroup.addScript(script);
+		script.execute();
+		
+		if (script.parsingFailed())
+		{
+			scriptGroup.removeScript(script);
+			script = FlxDestroyUtil.destroy(script);
+			return null;
+		}
+		
+		Logger.log('script: ' + filePath + ' intialized');
+		if (script.exists('onLoad')) script.call('onLoad');
+		
+		return script;
+	}
+	
 	inline function get_controls():Controls return Controls.instance;
 	
 	override function create()
@@ -248,4 +269,12 @@ class MusicBeatState extends FlxUIState
 		scriptGroup.call('onCloseSubState', []);
 		super.closeSubState();
 	}
+
+    override function openSubState(subState:flixel.FlxSubState)
+    {
+		if (!(FlxG.state is PlayState))
+            scriptGroup.call('onOpenSubState', [subState]);
+
+		super.openSubState(subState);
+    }
 }

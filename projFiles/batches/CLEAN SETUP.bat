@@ -1,5 +1,5 @@
 @echo off
-cd ../
+cd ../../
 
 IF EXIST ".haxelib" (
     ECHO .haxelib already exists deleting

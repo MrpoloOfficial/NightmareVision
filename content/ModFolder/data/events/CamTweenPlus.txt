@@ -1,0 +1,15 @@
+Value1 = X + Y + Zoom(Optional)
+Value2 = Timing + TweenType(Ease) + isOffset?
+
+The (X, Y and ZOOM) in Value1 can also be:
+(dadX, dadY, gfX, gfY, bfX, bfY, camX, camY and camZoom)
+
+you can do calculations in Value1 like this:
+    - Value1 = dadX+100, dadY-75, camZoom-0.2
+
+For instant action, Leave Value2 Empty
+For zoom only, put only ONE value in Value1
+For normal camera, leave both values empty
+
+You can cancel camera tweens using these in Value1:
+    - "cancelMove" OR "cancelZoom"

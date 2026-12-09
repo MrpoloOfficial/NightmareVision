@@ -1,5 +1,5 @@
 @echo off
-cd ../
+cd ../../
 cd .haxelib/lime/git/
 git submodule sync --recursive
 git submodule update --init --recursive --force

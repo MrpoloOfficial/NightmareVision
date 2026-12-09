@@ -122,7 +122,7 @@ class OLDChartEditorState extends MusicBeatState
 		],
 		[
 			'Change Character',
-			"Value 1: Character to change (Dad, BF, GF)\nValue 2: New character's name"
+			"Value 1: Character to change (BF, DAD, GF)\nValue 2: New character's name"
 		],
 		// my auto formatter is forcing it to be liek this. i will fix it later
 		['Change Noteskin', 'Value 1: name of the noteskin json to change to.\nValue 2: ID of strum to change. (0 -> player, 1 -> opponent, etc)'],
@@ -130,11 +130,13 @@ class OLDChartEditorState extends MusicBeatState
 		['Set Property', "Value 1: Variable name\nValue 2: New value"],
 		['HUD Fade', "Fades the HUD camera\n\nValue 1: Alpha\nValue 2: Duration"],
 		['Camera Fade', "Fades the game camera\n\nValue 1: Alpha\nValue 2: Duration"],
-		['Camera Flash', "Value 1: Color, Alpha (Optional)\nValue 2: Fade duration"],
+		['Camera Flash', "Value 1: Color, Alpha (Optional), Front HUD?\nValue 2: Fade duration\n\nDefault:\n\nValue 1: #FFFFFF, 1, false\nValue 2: 1"],
 		['Camera Zoom', "Changes the Camera Zoom.\n\nValue 1: Zoom Multiplier (1 is default)\n\nIn case you want a tween, use Value 2 like this:\n\n\"3, elasticOut\"\n(Duration, Ease Type)"],
 		['Camera Zoom Chain', "Value 1: Camera Zoom Values (0.015, 0.03)\n(also you can add another two values to make it\nzoom screen shake(0.015, 0.03, 0.01, 0.01))\n\nValue 2: Total Amount of Beat Cam Zooms and\nthe space with eachother (4, 1)"],
-		['Screen Shake Chain', "Value 1: Screen Shake Values (0.003, 0.0015)\n\nValue 2: Total Amount of Screen Shake per beat]"], ['Set Cam Zoom', "Value 1: Zoom"],
-		['Set Cam Pos', "Value 1: X\nValue 2: Y"], ["Mult SV", "Changes the notes' scroll velocity via multiplication.\nValue 1: Multiplier"],
+		['Screen Shake Chain', "Value 1: Screen Shake Values (0.003, 0.0015)\n\nValue 2: Total Amount of Screen Shake per beat]"],
+        ['Set Cam Zoom', "Value 1: Zoom"],
+		['Set Cam Pos', "Change a Character's stage cam position\n\nValue 1: X Pos, Y Pos\nValue 2: Character (Dad, BF, GF)"],
+		["Mult SV", "Changes the notes' scroll velocity via multiplication.\nValue 1: Multiplier"],
 		["Constant SV", "Uses scroll velocity to set the speed to a constant number.\nValue 1: Constant"]];
 		
 	public var variables:Map<String, Dynamic> = new Map();

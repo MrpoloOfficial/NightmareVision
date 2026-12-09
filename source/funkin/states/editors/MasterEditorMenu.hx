@@ -22,7 +22,7 @@ class MasterEditorMenu extends MusicBeatState
 		'Mods Manager',
 		'Week Editor',
 		'Menu Character Editor',
-		'New Chart Editor (Unfinished)',
+		// 'New Chart Editor (Unfinished)',
 	];
 	private var grpTexts:FlxTypedGroup<Alphabet>;
 	private var directories:Array<String> = [null];

@@ -406,7 +406,16 @@ class PlayState extends MusicBeatState
 	 */
 	public var defaultHudZoom:Float = 1;
 	
-	public var beatsPerZoom:Int = 4;
+	public var beatsPerZoom:Int = 0;
+	
+	var totalBeat:Int = 0;
+	var totalShake:Int = 0;
+	var timeBeat:Float = 1;
+	var gameZ:Float = 0.015;
+	var hudZ:Float = 0.03;
+	var gameShake:Float = 0.003;
+	var hudShake:Float = 0.003;
+	var shakeTime:Bool = false;
 	
 	public var inCutscene:Bool = false;
 	public var ingameCutscene:Bool = false;
@@ -2250,6 +2259,20 @@ class PlayState extends MusicBeatState
 				else camGame.alpha = leAlpha;
 				
 			case 'Play Animation':
+				var swapValues:Bool = false;
+				for(val in ["dad", "opponent", "bf", "boyfriend", "gf", "girlfriend"]) {
+					if(value1.toLowerCase().trim() == val) {
+						swapValues = true;
+						break;
+					}
+				}
+				
+				if(swapValues) {
+					var prevValue1 = value1;
+					value1 = value2;
+					value2 = prevValue1;
+				}
+
 				var char:Character = dad;
 				switch (value2.toLowerCase().trim())
 				{
@@ -2257,6 +2280,8 @@ class PlayState extends MusicBeatState
 						char = boyfriend;
 					case 'gf' | 'girlfriend':
 						char = gf;
+					case 'dad' | 'opponent':
+						char = dad;
 					default:
 						var val2:Int = Std.parseInt(value2);
 						if (Math.isNaN(val2)) val2 = 0;
@@ -2265,6 +2290,7 @@ class PlayState extends MusicBeatState
 						{
 							case 1: char = boyfriend;
 							case 2: char = gf;
+							default: char = dad;
 						}
 				}
 				
@@ -2347,7 +2373,7 @@ class PlayState extends MusicBeatState
 			
 			case 'Change Character':
 				var charType:Int = 0;
-				switch (value1)
+				switch (value1.toLowerCase())
 				{
 					case 'gf' | 'girlfriend':
 						charType = 2;
@@ -2401,6 +2427,7 @@ class PlayState extends MusicBeatState
 						char.animCurFrame = frame;
 					}
 				}
+				
 			case 'Change Scroll Speed':
 				if (songSpeedType == "constant") return;
 				var val1:Float = Std.parseFloat(value1);
@@ -2422,6 +2449,54 @@ class PlayState extends MusicBeatState
 						});
 				}
 				
+			case 'Camera Zoom Chain':
+				var split1:Array<String> = value1.split(',');
+				var gameZoom:Float = Std.parseFloat(split1[0].trim());
+				var hudZoom:Float = Std.parseFloat(split1[1].trim());
+				
+				if (Math.isNaN(gameZoom)) gameZoom = 0.015;
+				if (Math.isNaN(hudZoom)) hudZoom = 0.03;
+				
+				gameZ = gameZoom;
+				hudZ = hudZoom;
+				
+				if (split1.length > 2)
+				{
+					var shGame:Float = Std.parseFloat(split1[2].trim());
+					var shHUD:Float = Std.parseFloat(split1[3].trim());
+					
+					if (!Math.isNaN(shGame)) gameShake = shGame;
+					if (!Math.isNaN(shHUD)) hudShake = shHUD;
+					shakeTime = true;
+				}
+				else shakeTime = false;
+				
+				var split2:Array<String> = value2.split(',');
+				var toBeat:Int = Std.parseInt(split2[0].trim());
+				var tiBeat:Float = Std.parseFloat(split2[1].trim());
+				
+				if (Math.isNaN(toBeat)) toBeat = 4;
+				if (Math.isNaN(tiBeat)) tiBeat = 1;
+				
+				totalBeat = toBeat;
+				timeBeat = tiBeat;
+				
+			case 'Screen Shake Chain':
+				var split1:Array<String> = value1.split(',');
+				var gmShake:Float = Std.parseFloat(split1[0].trim());
+				var hdShake:Float = Std.parseFloat(split1[1].trim());
+				
+				if (Math.isNaN(gmShake)) gameShake = 0.003;
+				if (Math.isNaN(hdShake)) hudShake = 0.003;
+				
+				gameShake = gmShake;
+				hudShake = hdShake;
+				
+				var toBeat:Int = Std.parseInt(value2);
+				if (!Math.isNaN(toBeat)) totalShake = 4;
+				
+				totalShake = toBeat;
+				
 			case 'Set Cam Zoom':
 				defaultCamZoom = Std.parseFloat(value1);
 				
@@ -2431,7 +2506,7 @@ class PlayState extends MusicBeatState
 				var yPos:Float = Std.parseFloat(split[1].trim());
 				if (Math.isNaN(xPos)) xPos = 0;
 				if (Math.isNaN(yPos)) yPos = 0;
-				switch (value2)
+				switch (value2.toLowerCase())
 				{
 					case 'bf' | 'boyfriend':
 						boyfriendCameraOffset[0] = xPos;
@@ -2966,17 +3041,24 @@ class PlayState extends MusicBeatState
 		
 		handleBoppers(curBeat);
 		
-		if (beatsPerZoom == 0) beatsPerZoom = 4;
-		
-		if (camZooming && ClientPrefs.camZooms && curBeat % beatsPerZoom == 0)
-		{
-			@:privateAccess if (!FlxTween.globalManager.containsTweensOf(FlxG.camera, ['zoom'])) // makes it so tweening the camera zoom won't glitch out when it bops every section
-				FlxG.camera.zoom += 0.015 * camZoomingMult;
-			@:privateAccess if (!FlxTween.globalManager.containsTweensOf(camHUD, ['zoom'])) // just in case
-				camHUD.zoom += 0.03 * camZoomingMult;
-		}
+		if (camZooming && ClientPrefs.camZooms && (curBeat == 0 || (beatsPerZoom > 0 && curBeat % beatsPerZoom == 0))) camZoom();
 		
 		lastBeatHit = curBeat;
+		
+		if (totalBeat > 0)
+		{
+			if (curBeat % timeBeat == 0)
+			{
+				triggerEventNote('Add Camera Zoom', '' + gameZ, '' + hudZ);
+				totalBeat -= 1;
+				
+				if (shakeTime) triggerEventNote('Screen Shake', (((1 / (Conductor.bpm / 60)) / 2) * timeBeat)
+					+ ', '
+					+ gameShake, (((1 / (Conductor.bpm / 60)) / 2) * timeBeat)
+					+ ', '
+					+ hudShake);
+			}
+		}
 		
 		scripts.call('onBeatHit');
 		callHUDFunc(hud -> hud.beatHit());
@@ -3006,10 +3088,18 @@ class PlayState extends MusicBeatState
 			scripts.set('gfSection', SONG.notes[curSection].gfSection);
 		}
 		
+		if (camZooming && ClientPrefs.camZooms && beatsPerZoom <= 0) camZoom();
+		
 		super.sectionHit();
 		
 		scripts.call('onSectionHit');
 		callHUDFunc(hud -> hud.sectionHit());
+	}
+	
+	inline function camZoom():Void
+	{
+		@:privateAccess if (!FlxTween.globalManager.containsTweensOf(FlxG.camera, ['zoom'])) FlxG.camera.zoom += 0.015 * camZoomingMult;
+		@:privateAccess if (!FlxTween.globalManager.containsTweensOf(camHUD, ['zoom'])) camHUD.zoom += 0.03 * camZoomingMult;
 	}
 	
 	/**

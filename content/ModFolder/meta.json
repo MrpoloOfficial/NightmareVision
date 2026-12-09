@@ -1,0 +1,14 @@
+{
+    "name": "Mod Example",
+    "global": true,
+    "description": "Mod Example Description.",
+    
+    "discordClientID": null,
+    "windowTitle": null,
+    "iconFile": null,
+    "defaultTransition": null,
+
+    "defaultFont": null,
+
+    "stateRedirects": {}
+}

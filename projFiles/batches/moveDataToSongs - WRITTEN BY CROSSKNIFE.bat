@@ -6,7 +6,7 @@
     cd %~dp0
     echo SCRIPT BY CROSSKNIFE
     echo ---------------------------------------------------------------------------------------------------------------------
-    cd ..
+    cd ../..
 
     if exist content\ (
         echo Content Folder EXISTS

@@ -273,6 +273,14 @@ class FunkinScript extends IrisEx implements IFlxDestroyable
 		set("FlxBackdrop", flixel.addons.display.FlxBackdrop);
 		set("FlxTiledSprite", flixel.addons.display.FlxTiledSprite);
 		set('FlxPoint', flixel.math.FlxPoint.FlxBasePoint);
+		set("FlxGradient", flixel.util.FlxGradient);
+
+		set('Mouse', openfl.ui.Mouse);
+		set('MouseCursor', funkin.utils.MacroUtil.buildAbstract(openfl.ui.MouseCursor));
+		set('setMouseCursor', (name:String) -> {
+			var cursor:String = name.toLowerCase();
+			openfl.ui.Mouse.cursor = cursor;
+		});
 		
 		set("FlxTypedGroup", flixel.group.FlxGroup);
 		set("FlxSpriteGroup", flixel.group.FlxSpriteGroup);
@@ -422,5 +430,7 @@ class FunkinScript extends IrisEx implements IFlxDestroyable
 			funkin.data.ModOptions.add(this.modFolder, key, type, defaultValue, settings);
 		});
 		set("getOption", funkin.data.ModOptions.getValue);
+		
+		set("stateGlobal", funkin.scripting.ScriptedState.staticVariables);
 	}
 }

@@ -1,0 +1,4 @@
+Used for Custom Scripted Events
+
+Value 1: Action Name
+Value 2: Action Data
