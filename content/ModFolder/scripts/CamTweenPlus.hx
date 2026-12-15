@@ -1,4 +1,3 @@
-import Formula;
 using StringTools;
 
 // originally the CamTween event from VS IMPOSTOR (original written by ike/clowfoe)
@@ -18,12 +17,6 @@ function cancelZoomTween()
 function adjustZoom()
 {
     game.defaultCamZoom = FlxG.camera.zoom;
-}
-
-function calculateMath(expr:String):Float
-{
-    var formula:Formula = expr;
-	return formula.toFloat();
 }
 
 function onEvent(eventName:String, value1:String, value2:String)
@@ -62,7 +55,7 @@ function onEvent(eventName:String, value1:String, value2:String)
 			for(i => value in coords)
 			{
 				if(value.contains('+') || value.contains('-') || value.contains('*') || value.contains('/'))
-					coords[i] = Std.string(calculateMath(value));
+					coords[i] = Std.string(evaluateToFloat(value));
 			}
 
 			var timing:Array<String> = value2.split(',');
@@ -130,4 +123,51 @@ function onEvent(eventName:String, value1:String, value2:String)
 				}
 			}
 	}
+}
+
+/**
+ * pretty self explanatory ngl,
+ * a LOT of help from the `haxpression` and `Formula` libraries.
+ * (btw this is VERY limited and WILL break if not used correctly)
+ */
+function evaluateToFloat(expr:String):Float
+{
+	var mathStr:String = expr.replace(' ', '');
+	var markers:Array<String> = [];
+
+	var i:Int = 0;
+	while(i < mathStr.length)
+	{
+		var char:String = mathStr.charAt(i);
+		if(char >= '0' && char <= '9')
+		{
+			var start:Int = i;
+			while (i < mathStr.length && (mathStr.charAt(i) >= '0' && mathStr.charAt(i) <= '9' || mathStr.charAt(i) == '.')) i++;
+			markers.push(Std.parseFloat(mathStr.substring(start, i)));
+		} else {
+			markers.push(char);
+			i++;
+		}
+	}
+
+	var result:Float = markers[0];
+	var prevOperation:String = "";
+
+	for(j in 1...markers.length)
+	{
+		var marker:String = markers[j];
+		if(j % 2 == 1)
+			prevOperation = marker;
+		else {
+			var num:Float = marker;
+			switch (prevOperation) {
+				case "+": result += num;
+				case "-": result -= num;
+				case "*": result *= num;
+				case "/": result /= num;
+				default: trace("tf is this operation? [" + prevOperation + "]");
+			}
+		}
+	}
+	return result;
 }

@@ -27,8 +27,6 @@ import funkin.api.DiscordClient;
 import hxvlc.flixel.*;
 #end
 
-import Formula;
-
 import Init;
 
 import funkin.Paths;

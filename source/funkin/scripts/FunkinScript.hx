@@ -281,7 +281,7 @@ class FunkinScript extends IrisEx implements IFlxDestroyable
 			var cursor:String = name.toLowerCase();
 			openfl.ui.Mouse.cursor = cursor;
 		});
-		
+
 		set("FlxTypedGroup", flixel.group.FlxGroup);
 		set("FlxSpriteGroup", flixel.group.FlxSpriteGroup);
 		set("FlxEmitter", flixel.effects.particles.FlxEmitter);
