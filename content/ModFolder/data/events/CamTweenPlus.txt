@@ -1,5 +1,5 @@
 Value1 = X + Y + Zoom(Optional)
-Value2 = Timing + TweenType(Ease) + isOffset?
+Value2 = Timing + TweenType(Ease)
 
 The (X, Y and ZOOM) in Value1 can also be:
 (dadX, dadY, gfX, gfY, bfX, bfY, camX, camY and camZoom)
